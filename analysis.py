@@ -10,7 +10,7 @@ key=os.getenv('GOOGLE_API_KEY')
 from pdf import extract_text# method in pdf.py file
 
 genai.configure(api_key=key)
-model = genai.GenerativeModel('gemini-2.5-flash')
+model = genai.GenerativeModel('gemini-2.5-flash-lite')
 def analyze_resume(pdf_doc,job_des):
     if pdf_doc is not None:
         pdf_text=extract_text(pdf_doc)
