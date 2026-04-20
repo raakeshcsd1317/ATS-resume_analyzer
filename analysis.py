@@ -11,38 +11,38 @@ from pdf import extract_text# method in pdf.py file
 
 genai.configure(api_key=key)
 model = genai.GenerativeModel('gemini-2.5-flash-lite')
-def analyze_resume(pdf_doc,job_des):
-    if pdf_doc is not None:
-        pdf_text=extract_text(pdf_doc)
-        st.write(f'Text Extracted Sucessfully✅')
-        
-    else:
-        st.warning('Error !! Drop the file in PDF format ⬇')
-        
-    ats_score = model.generate_content(f''' Compare the given pdf{pdf_text} and given job description {job_des}
-                                       and provide ATS score on the scale of 0 to 100
-                                       Generate the results in bullet points(maximum 5 points)''')
-                                       
-    probablity = model.generate_content(f''' Compare the given pdf{pdf_text} and given job description {job_des}
-                                       and provide the probablity on the scale of 0 to 1 to get shortlisted''')
-                        
-    improvement = model.generate_content(f''' Compare the given pdf{pdf_text} and given job description {job_des}
-                                       and tell what can improved on the {pdf_text}  to get shortlisted
-                                       Generate the results in bullet points(maximum 5 points)''')
-    
-    skills  = model.generate_content(f''' Compare the given pdf{pdf_text} and given job description {job_des}
-                                     and explain the skills that can be added to {pdf_text} to make the resume more impressive''')
-    
-    about_resume = model.generate_content(f''' Compare the given pdf{pdf_text} and given job description {job_des}
-                                       and Provide whether the {pdf_text} is 'Very-good', 'good', 'moderate' and 'Should be improved' when comparing the job description ''')   
-    
-    swot = model.generate_content(f''' Compare the given pdf{pdf_text} and given job description {job_des}
-                                  and perform SWOT analysis on it
-                                  Generate the results in bullet points(maximum 5 points)''')
-    
-    return{st.write(ats_score.text),
-           st.write(probablity.text),
-           st.write(improvement.text),
-           st.write(skills.text),
-           st.write(about_resume.text),
-           st.write(swot.text)}
+def analyze_resume(pdf_doc, job_des):
+    if pdf_doc is None:
+        st.error("⚠️ Please upload a PDF resume.")
+        return
+
+    pdf_text = extract_text(pdf_doc)
+    st.success("✅ Text Extracted Successfully")
+
+    prompt = f"""
+    You are an ATS Resume Analyzer.
+
+    Analyze the following resume and job description.
+
+    ### Resume:
+    {pdf_text}
+
+    ### Job Description:
+    {job_des}
+
+    ### Provide:
+    1. ATS Score (0–100)
+    2. Match Probability (0–1)
+    3. Key Improvements (bullet points, max 5)
+    4. Missing Skills
+    5. Overall Rating (Very Good / Good / Moderate / Needs Improvement)
+    6. SWOT Analysis (bullet points)
+
+    Keep answers clean, structured, and concise.
+    DO NOT generate random numbers or irrelevant data.
+    """
+
+    response = model.generate_content(prompt)
+
+    st.markdown("## 📊 Analysis Results")
+    st.write(response.text)
